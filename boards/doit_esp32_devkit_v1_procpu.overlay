@@ -1,0 +1,50 @@
+/*
+ * Device Tree Overlay for HUB12 LED Panel on ESP32
+ * Save as: boards/esp32_devkitc_wrover.overlay
+ * (or your ESP32 board name)
+ */
+
+/ {
+    chosen {
+        zephyr,display = &hub12_display;
+    };
+};
+
+/* Configure SPI3 pinctrl for HUB12 */
+&pinctrl {
+    spim3_hub12: spim3_hub12 {
+        group1 {
+            pinmux = <SPIM3_SCLK_GPIO18>;
+            output-enable;
+        };
+        group2 {
+            pinmux = <SPIM3_MOSI_GPIO23>;
+            output-enable;
+        };
+    };
+};
+
+/* SPI3 bus configuration */
+&spi3 {
+    status = "okay";
+    pinctrl-0 = <&spim3_hub12>;
+    pinctrl-names = "default";
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    /* HUB12 display device */
+    hub12_display: hub12@0 {
+        compatible = "zephyr,hub12";
+        status = "okay";
+        reg = <0>;
+        spi-max-frequency = <1000000>;
+
+        /* Control GPIO pins */
+        pa-gpios = <&gpio0 19 GPIO_ACTIVE_HIGH>;
+        pb-gpios = <&gpio0 21 GPIO_ACTIVE_HIGH>;
+        pe-gpios = <&gpio0 22 GPIO_ACTIVE_HIGH>;
+        plat-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+         width = <32>;
+        height = <16>;
+    };
+};
